@@ -3,7 +3,6 @@ from html import escape
 from pathlib import Path
 
 DIST = Path(__file__).resolve().parent / "docs"
-PLAY = "https://play.google.com/store/apps/details?id=com.novasoftlab.universalremoteapp"
 MANAGE = "https://play.google.com/store/account/subscriptions"
 REFUND = "https://support.google.com/googleplay/answer/15574897"
 EMAIL = "support@novasoftlabs.com"
@@ -65,61 +64,26 @@ def policy_links():
         for url, title, icon, description in POLICIES
     )
 
-# Logos retain the original artwork and colors from the archived brand assets.
 REMOTES = [
-    (
-        "samsung", "Samsung", "Samsung Smart TV Remote",
-        "Compatible Samsung smart TVs running Tizen.",
-        "TV brand", "Samsung", "Samsung TVs",
-    ),
-    (
-        "lg", "LG Electronics", "LG Smart TV Remote",
-        "Compatible LG smart TVs running webOS.",
-        "TV brand", "LG", "LG TVs",
-    ),
-    (
-        "chromecast", "Google Chromecast", "Chromecast & Google TV Remote",
-        "Remote controls for Chromecast with Google TV, Google TV Streamer, and compatible Google TV or Android TV models. Other Chromecast models can receive casts.",
-        "TV brands with compatible models", "Sony Bravia, TCL, Xiaomi, Philips, Hisense", "Chromecast and Google TV",
-    ),
-    (
-        "roku", "Roku", "Roku Remote",
-        "Compatible Roku TVs and Roku streaming players.",
-        "TV brands with Roku models", "Roku, TCL, Hisense, Philips, Sharp", "Roku devices",
-    ),
-    (
-        "fire-tv", "Amazon Fire TV", "Fire TV",
-        "Fire TV Stick, Fire TV Cube, and smart TVs with Fire TV built in.",
-        "TV brands with Fire TV models", "Amazon, Insignia, Toshiba, TCL, Hisense, Panasonic, JVC", None,
-    ),
-    (
-        "apple-tv", "Apple TV 4K", "Apple TV",
-        "Apple TV 4K and Apple TV HD connect to compatible TVs over HDMI.",
-        "Compatible HDMI TV brands include", "Samsung, LG, Sony, TCL", None,
-    ),
+    ("samsung", "Samsung Remote", "For Samsung smart TVs.", True),
+    ("roku", "Roku Remote", "For Roku TVs and streaming players.", True),
+    ("lg", "LG Remote", "For LG smart TVs.", True),
+    ("fire-tv", "Fire TV Remote", "For Amazon Fire TV devices.", True),
+    ("apple-tv", "Apple TV Remote", "For Apple TV streaming devices.", True),
+    ("chromecast", "Chromecast Remote", "For Chromecast devices.", True),
+    ("tcl", "TCL Remote", "For TCL smart TVs.", False),
 ]
 
 def remote_cards():
     cards = []
-    for slug, logo, title, description, label, brands, play_context in REMOTES:
-        if play_context:
-            status = '<p class="app-status available">Available in Universal TV Remote</p>'
-            action = f'<a href="{PLAY}">View on Google Play<span class="visually-hidden"> for {escape(play_context)}</span></a>'
-        else:
-            status = '<p class="app-status">App support unconfirmed</p>'
-            subject = title.replace(' ', '%20') + '%20remote%20availability'
-            action = f'<a href="mailto:{EMAIL}?subject={subject}">Ask about {escape(title)} support</a>'
+    for slug, title, description, has_logo in REMOTES:
+        mark = f'<img src="./assets/brands/{slug}.webp" alt="">' if has_logo else '<span>TCL</span>'
         cards.append(f"""
-    <article class="app-card {slug}">
-      <div class="app-logo">
-        <img src="./assets/brands/{slug}.webp" alt="{escape(logo)}">
-      </div>
+    <article class="app-card {slug}" id="{slug}-remote">
+      <div class="app-logo" aria-hidden="true">{mark}</div>
       <div class="app-details">
-        {status}
         <h3>{escape(title)}</h3>
         <p class="app-description">{escape(description)}</p>
-        <dl class="app-brands"><dt>{escape(label)}</dt><dd>{escape(brands)}</dd></dl>
-        {action}
       </div>
     </article>""")
     return ''.join(cards)
@@ -136,30 +100,18 @@ def landing():
     <div class="hero-copy">
       <p class="eyebrow">VEXEL APPS / TV REMOTES</p>
       <h1 id="hero-title">Your phone.<br><em>Your remote.</em></h1>
-      <p class="hero-description">Check if your TV or streaming device works with the Android remote from Vexel Apps.</p>
+      <p class="hero-description">We build remote apps for TVs and streaming devices.</p>
       <div class="hero-actions">
         <a class="button primary" href="#apps">Explore remote apps</a>
-        <a class="button secondary" href="#policies">View policies</a>
       </div>
     </div>
   </div>
 </section>
 <section class="app-section wrap" id="apps" aria-labelledby="apps-title">
   <div class="section-heading">
-    <p class="eyebrow">TV &amp; STREAMING DEVICES</p>
-    <h2 id="apps-title">Find your remote.</h2>
-    <p>Check the operating system on your TV. The same TV brand can sell models with different software.</p>
+    <h2 id="apps-title">Our remote apps</h2>
   </div>
   <div class="app-grid">{remote_cards()}
-  </div>
-  <div class="feature">
-    <div class="feature-photo"><img src="./assets/phone-remote.webp" alt="Illustration of an Android phone used as a TV remote" width="780" height="1040" loading="lazy"></div>
-    <div class="feature-copy">
-      <p class="eyebrow">UNIVERSAL TV REMOTE</p>
-      <h2>Find your TV.<br>Start tapping.</h2>
-      <p>Connect your phone and compatible TV to the same Wi-Fi, select your TV in the app, and follow the pairing prompt if one appears.</p>
-      <a class="button primary" href="{PLAY}">Get it on Google Play</a>
-    </div>
   </div>
 </section>
 <section class="policy-section" id="policies" aria-labelledby="policies-title">
@@ -288,7 +240,7 @@ SUBSCRIPTIONS = [
 
 if __name__ == "__main__":
     DIST.mkdir(exist_ok=True)
-    (DIST / "index.html").write_text(document("TV Remote Apps", "Check compatibility for Samsung, LG, Chromecast, Roku, Fire TV, and Apple TV, and find the Vexel Apps policies.", landing()), encoding="utf-8")
+    (DIST / "index.html").write_text(document("TV Remote Apps", "Vexel Apps builds remotes for Samsung, Roku, LG, Fire TV, Apple TV, Chromecast, and TCL.", landing()), encoding="utf-8")
     billing_links = f'<div class="billing-actions"><a class="button primary" href="{MANAGE}">Manage Google Play subscriptions</a><a class="button secondary" href="{REFUND}">Request a refund</a></div>'
     for page, sections, highlights in zip(POLICIES, [PRIVACY, TERMS, SUBSCRIPTIONS], ["", "", billing_links]):
         (DIST / page[0]).write_text(policy(page, sections, highlights), encoding="utf-8")
